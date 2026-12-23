@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ランチャーで開く</title>
+<style>
+  body { font-family: sans-serif; max-width: 32rem; margin: 4rem auto; padding: 0 1rem; line-height: 1.8; }
+  a.button { display: inline-block; padding: .6rem 1.2rem; border-radius: .4rem; background: #1a5fb4; color: #fff; text-decoration: none; }
+</style>
+</head>
+<body>
+<h1>ランチャーで開く</h1>
+<p id="message">リンクが正しくありません。</p>
+<p id="links" hidden><a class="button" id="app">アプリで開く</a></p>
+<p id="fallback" hidden>開かないときは <a id="web">ブラウザでストアを開く</a></p>
+<script>
+// free-games のメールから、Steam / Epic のランチャーを開くための中継ページ。
+//   open.html#steam/844890   open.html#epic/<ゲームのスラッグ>   open.html#epic
+// 悪用を防ぐため、開けるのは両ストアのページだけ。受け取った文字列をそのまま URL として使わない。
+function resolve(hash) {
+  let m = /^#steam\/(\d{1,10})$/.exec(hash);
+  if (m) return { name: "Steam", app: "steam://store/" + m[1], web: "https://store.steampowered.com/app/" + m[1] + "/" };
+  m = /^#epic\/([A-Za-z0-9-]{1,150})$/.exec(hash);
+  if (m) return { name: "Epic Games", app: "com.epicgames.launcher://store/p/" + m[1], web: "https://store.epicgames.com/ja/p/" + m[1] };
+  if (hash === "#epic") return { name: "Epic Games", app: "com.epicgames.launcher://store/free-games", web: "https://store.epicgames.com/ja/free-games" };
+  return null;
+}
+if (typeof document !== "undefined") {
+  const target = resolve(location.hash);
+  if (target) {
+    const $ = (id) => document.getElementById(id);
+    $("message").textContent = target.name + " のランチャーを開いています。確認が出たら許可してください。";
+    $("app").textContent = target.name + " のランチャーで開く";
+    $("app").href = target.app;
+    $("web").href = target.web;
+    $("links").hidden = $("fallback").hidden = false;
+    location.href = target.app;
+  }
+}
+</script>
+</body>
+</html>
